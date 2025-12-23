@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Nossa Retrospectiva 💚</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* INTRO */
+.screen {
+    display: none;
+    text-align: center;
+    padding: 20px;
+}
+
+.screen.active {
+    display: block;
+}
+
+.album {
+    width: 80%;
+    max-width: 300px;
+    border-radius: 14px;
+    margin: 30px auto;
+    box-shadow: 0 0 40px rgba(29,185,84,0.5);
+}
+
+button {
+    background: #1DB954;
+    color: black;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 30px;
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+/* STORIES */
+#stories {
+    display: none;
+}
+
+.story {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+.story.active {
+    opacity: 1;
+}
+
+.story img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: zoom 8s linear infinite;
+}
+
+.story p {
+    position: absolute;
+    bottom: 90px;
+    left: 20px;
+    right: 20px;
+    font-size: 20px;
+    line-height: 1.4;
+    animation: textFade 1.5s;
+}
+
+/* PROGRESSO */
+#progress {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    height: 4px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 5px;
+    z-index: 10;
+}
+
+.bar {
+    width: 0%;
+    height: 100%;
+    background: #1DB954;
+    border-radius: 5px;
+    transition: width 5s linear;
+}
+
+/* PARTÍCULAS */
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ANIMAÇÕES */
+@keyframes zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+@keyframes textFade {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<section id="intro" class="screen active">
+    <img class="album" src="foto1.jpg">
+
+    <h2>Die With a Smile</h2>
+    <p>Bruno Mars & Lady Gaga</p>
+
+    <!-- Spotify -->
+    <iframe style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/COLOQUE_AQUI_O_ID_DA_MUSICA"
+        width="100%" height="80"
+        allow="encrypted-media">
+    </iframe>
+
+    <button onclick="startStories()">Ver nossa retrospectiva</button>
+</section>
+
+<!-- PROGRESSO -->
+<div id="progress">
+    <div class="bar"></div>
+</div>
+
+<!-- STORIES -->
+<div id="stories">
+    <div class="story">
+        <img src="foto1.jpg">
+        <p>Eu me lembro do nosso primeiro encontro no Beer Tap.  
+        Quando você topou tomar “só uma”, meus olhos já brilhavam…</p>
+    </div>
+
+    <div class="story">
+        <img src="foto2.jpg">
+        <p>De julho pra cá, meu ano ganhou outro sentido.  
+        Minha felicidade passou a morar em você.</p>
+    </div>
+
+    <div class="story">
+        <img src="foto3.jpg">
+        <p>Vivemos tantos momentos…  
+        e mesmo assim, meu lugar favorito continua sendo ao seu lado.</p>
+    </div>
+
+    <div class="story">
+        <img src="foto4.jpg">
+        <p>Essa aliança é só um símbolo.  
+        O que importa é tudo o que eu sinto por você.</p>
+    </div>
+
+    <div class="story">
+        <img src="foto5.jpg">
+        <p>Feliz Natal, meu amor 🎄  
+        Eu te amo mil milhões.</p>
+    </div>
+</div>
+
+<canvas id="particles"></canvas>
+
+<script>
+let current = 0;
+const stories = document.querySelectorAll(".story");
+const bar = document.querySelector(".bar");
+let interval;
+
+function startStories() {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("stories").style.display = "block";
+    stories[0].classList.add("active");
+    animateBar();
+    interval = setInterval(nextStory, 5000);
+}
+
+function animateBar() {
+    bar.style.width = "0%";
+    setTimeout(() => bar.style.width = "100%", 50);
+}
+
+function nextStory() {
+    if (current < stories.length - 1) {
+        stories[current].classList.remove("active");
+        current++;
+        stories[current].classList.add("active");
+        if (navigator.vibrate) navigator.vibrate(20);
+        animateBar();
+    } else {
+        clearInterval(interval);
+    }
+}
+
+document.body.addEventListener("click", nextStory);
+
+/* PARTÍCULAS */
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let particles = [];
+for (let i = 0; i < 30; i++) {
+    particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 1,
+        d: Math.random() * 0.5 + 0.2
+    });
+}
+
+function drawParticles() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        p.y -= p.d;
+        if (p.y < 0) p.y = canvas.height;
+    });
+    requestAnimationFrame(drawParticles);
+}
+drawParticles();
+</script>
+
+</body>
+</html>
